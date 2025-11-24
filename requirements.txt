@@ -1,0 +1,10 @@
+# dbt dependencies
+dbt-bigquery>=1.5.0
+
+# Code Quality
+sqlfluff>=2.3.0
+pre-commit>=3.3.0
+
+# Future Airflow dependencies (commented for now)
+# apache-airflow>=2.7.0
+

@@ -1,0 +1,69 @@
+# GUIA DE OTIMIZAÇÃO SQL & BIGQUERY
+# Foco: Redução de Custo (Bytes Lidos) e Performance (Slot Time)
+
+1. FILTRAR O QUANTO ANTES (Predicate Pushdown)
+   Em vez de fazer JOIN em tudo e filtrar no final, filtre as tabelas PEQUENAS antes do JOIN.
+   
+   RUIM:
+   SELECT * 
+   FROM trips t
+   JOIN zones z ON t.zone_id = z.zone_id
+   WHERE t.pickup_date = '2023-01-01'
+
+   BOM:
+   WITH trips_filtered AS (
+       SELECT * FROM trips WHERE pickup_date = '2023-01-01' -- Filtra 1 bilhão para 1 milhão
+   )
+   SELECT * 
+   FROM trips_filtered t
+   JOIN zones z ON t.zone_id = z.zone_id
+
+2. EVITE SELECT * (Select Pruning)
+   O BigQuery é um banco COLUNAR. Você paga por COLUNA lida.
+   Se a tabela tem 50 colunas e você faz `SELECT *` mas só usa 2, você pagou 25x mais caro do que precisava.
+   
+   REGRA: Liste explicitamente apenas as colunas que precisa.
+
+3. FILTRE PELA PARTIÇÃO (Partition Pruning)
+   Se a tabela é particionada por data, SEMPRE use a coluna de data no WHERE.
+   Mesmo se você quiser "todos os dados de um ID", adicione a data se souber.
+   Isso faz o banco ignorar arquivos físicos no storage.
+
+4. CTEs NÃO SÃO (SEMPRE) OTIMIZAÇÃO DE PERFORMANCE
+   No BigQuery, CTEs (`WITH ...`) servem mais para legibilidade.
+   O otimizador do BQ costuma ser esperto e "materializa" CTEs repetidas, mas cuidado: CTEs muito complexas podem confundir o otimizador.
+   Dica: Se for usar o mesmo resultado 3x, considere criar uma tabela temporária.
+
+5. ORDER BY É O INIMIGO
+   Ordenar dados distribuídos é muito caro (exige trocar dados entre servidores - "shuffle").
+   Só use ORDER BY na query final para apresentação (Marts). Nunca em tabelas intermediárias (Staging/Intermediate), a menos que precise de Window Functions.
+
+6. APPROX_COUNT_DISTINCT
+   `COUNT(DISTINCT user_id)` em Big Data é pesadíssimo (precisa lembrar de todos os IDs vistos).
+   Se aceitar uma margem de erro de ~1%, use `APPROX_COUNT_DISTINCT(user_id)`. É absurdamente mais rápido e barato.
+
+7. JOIN: GRANDE na ESQUERDA, PEQUENA na DIREITA
+   Embora o BigQuery moderno otimize isso automaticamente, a boa prática diz:
+   FROM Tabela_Gigante (1 Bi linhas)
+   JOIN Tabela_Pequena (100 linhas)
+   
+   Isso ajuda o banco a carregar a tabela pequena na memória (Broadcast Join) e passá-la pela grande.
+
+8. DATA TYPES IMPORTAM
+   JOIN em INT64 é mais rápido que JOIN em STRING.
+   Se puder usar IDs numéricos, use.
+   Armazenar datas como STRING ('2023-01-01') é mais caro e lento que DATE.
+
+9. USE QUALIFY (Feature do BigQuery/Snowflake)
+   Para filtrar resultados de Window Functions sem subquery extra.
+   
+   ANTIGO:
+   SELECT * FROM (
+      SELECT *, ROW_NUMBER() OVER(PARTITION BY id ORDER BY date) as rn
+      FROM table
+   ) WHERE rn = 1
+
+   NOVO (Mais limpo):
+   SELECT * 
+   FROM table
+   QUALIFY ROW_NUMBER() OVER(PARTITION BY id ORDER BY date) = 1

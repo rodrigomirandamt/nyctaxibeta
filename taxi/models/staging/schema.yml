@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: stg_yellow_2017
+    description: "Tabela de staging para os dados brutos de corridas de táxi amarelo de 2017. Responsável por limpeza mínima, tipagem e regras básicas de qualidade."
+    columns:
+      - name: vendor_id
+        description: "Identificador do fornecedor de táxi (1 = Creative, 2 = Verifone)."
+        tests:
+          - not_null
+
+      - name: pickup_datetime
+        description: "Data e hora de início da corrida."
+        tests:
+          - not_null
+
+      - name: dropoff_datetime
+        description: "Data e hora de fim da corrida."
+        tests:
+          - not_null
+
+      - name: passenger_count
+        description: "Quantidade de passageiros informada pelo motorista."
+        tests:
+          - not_null
+
+      - name: trip_distance
+        description: "Distância da corrida em milhas."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: payment_type
+        description: "Tipo de pagamento realizado pelo passageiro."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4]
+              quote: false
+
+      - name: fare_amount
+        description: "Valor da tarifa principal da corrida."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: extra
+        description: "Valor adicional cobrado (ex: hora de pico, congestionamento)."
+        tests:
+          - not_null
+
+      - name: mta_tax
+        description: "Taxa Metropolitana de Transporte (MTA)."
+        tests:
+          - not_null
+
+      - name: tip_amount
+        description: "Valor da gorjeta dada pelo passageiro."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: tolls_amount
+        description: "Valor dos pedágios cobrados durante a corrida."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: imp_surcharge
+        description: "Taxa de melhoria implementada em 2015."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: airport_fee
+        description: "Taxa adicional para corridas que começam ou terminam em aeroportos."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: total_amount
+        description: "Valor total cobrado ao passageiro, incluindo taxas e tarifas."
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: rate_code
+        description: "Código da tarifa aplicada à corrida."
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4, 5]
+
+      - name: store_and_fwd_flag
+        description: "'Y' indica corrida armazenada temporariamente no veículo e enviada depois; 'N' enviada em tempo real."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Y', 'N']
+              quote: true
+
+      - name: pickup_location_id
+        description: "ID da zona de táxi onde a corrida começou."
+        tests:
+          - not_null
+
+      - name: dropoff_location_id
+        description: "ID da zona de táxi onde a corrida terminou."
+        tests:
+          - not_null

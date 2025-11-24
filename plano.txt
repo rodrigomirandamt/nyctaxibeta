@@ -1,0 +1,65 @@
+PLANO DE BATALHA - 11 DIAS (Foco: BigQuery + dbt Avançado)
+
+Objetivo: Sair do "básico rudimentar" para "intermediário sólido", focando nas perguntas difíceis da entrevista (Custo, Performance e Governança).
+
+-------------------------------------------------------------------------------
+FASE 1: ENGENHARIA DE BIGQUERY - CUSTO & PERFORMANCE (Dias 1-3)
+"O entrevistador vai perguntar: Essa query custa caro. Como otimizar?"
+
+1. Implementar Partitioning (Particionamento)
+   - O que é: Dividir tabelas grandes (fatos) por data (ex: pickup_datetime).
+   - Por que: Para o BigQuery escanear apenas os dias necessários, não a tabela inteira.
+   - Tarefa: Configurar `partition_by` nos modelos staging e marts.
+
+2. Implementar Clustering (Agrupamento)
+   - O que é: Ordenar dados dentro da partição por colunas filtro (ex: vendor_id, payment_type).
+   - Por que: Acelera filtros e joins, reduzindo bytes lidos.
+   - Tarefa: Configurar `cluster_by` nos modelos principais.
+
+3. Análise de Custo (Bytes Processados)
+   - Tarefa: Comparar bytes processados de uma query antes e depois das otimizações.
+
+-------------------------------------------------------------------------------
+FASE 2: O PESADELO DO "FULL REFRESH" - ESCALABILIDADE (Dias 4-6)
+"O entrevistador vai perguntar: Temos 1 bilhão de linhas. Você vai recriar a tabela todo dia?"
+
+1. Modelagem Incremental
+   - O que é: Processar apenas dados novos ou alterados, usando `config(materialized='incremental')`.
+   - Desafio: Gerenciar chaves duplicadas e updates.
+   - Tarefa: Converter `mart_yellow_monthly_kpis` ou a tabela de fatos para incremental.
+
+2. Late Arriving Data (Dados Atrasados)
+   - O que é: Corridas que chegam dias depois.
+   - Tarefa: Configurar lógica de `lookback window` nos modelos incrementais.
+
+-------------------------------------------------------------------------------
+FASE 3: REGRAS DE NEGÓCIO COMPLEXAS & DRY (Dias 7-8)
+"O entrevistador vai perguntar: O negócio mudou a regra. Precisamos atualizar 50 queries?"
+
+1. dbt Seeds (Arquivos Estáticos)
+   - O que é: Carregar CSVs auxiliares (ex: De-Para de códigos de pagamento) versionados no git.
+   - Tarefa: Substituir `CASE WHEN` hardcoded por joins com seeds.
+
+2. Macros (Funções Reutilizáveis)
+   - O que é: Abstrair lógicas repetitivas (ex: conversão de centavos para dólares, limpeza de strings).
+   - Tarefa: Criar macro para padronização de nomes ou cálculos financeiros.
+
+-------------------------------------------------------------------------------
+FASE 4: OBSERVABILIDADE E GOVERNANÇA (Dias 9-11)
+"O entrevistador vai perguntar: Como eu sei que o pipeline quebrou?"
+
+1. Documentação e Lineage
+   - Tarefa: Gerar `dbt docs` e explorar o grafo de dependências. Entender o impacto de uma mudança na ponta (staging) lá no final (mart).
+
+2. Testes de Falha
+   - Tarefa: Inserir propositalmente um dado ruim (ex: viagem no futuro) e ver o `dbt test` barrar ou alertar.
+
+-------------------------------------------------------------------------------
+RESUMO TÉCNICO PARA A ENTREVISTA
+Ao final, você saberá falar com propriedade sobre:
+- Table vs View vs Incremental
+- Partitioning & Clustering (Pruning)
+- Merge statements (por trás do incremental)
+- Jinja Templating (Macros)
+- DAGs e Dependências
+

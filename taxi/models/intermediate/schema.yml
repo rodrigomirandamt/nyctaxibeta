@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: int_geo_location
+    description: "Tabela dimensão de zonas de táxi, limpa e padronizada a partir do seed."
+    columns:
+      - name: location_id
+        description: "Chave primária da zona."
+        tests:
+          - unique
+          - not_null
+
+      - name: borough
+        description: "Nome do distrito (ex: Manhattan, Queens)."
+        tests:
+          - not_null
+
+      - name: zone
+        description: "Nome específico da zona/bairro."
+        tests:
+          - not_null
+
+  - name: int_trips_enriched
+    description: "Tabela fato de corridas enriquecida com métricas calculadas, flags de qualidade e nomes de zonas."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - vendor_id
+            - pickup_datetime
+            - dropoff_datetime
+    columns:
+      - name: vendor_id
+        description: "ID do fornecedor."
+        
+      - name: pickup_datetime
+        description: "Data e hora de início."
+
+      - name: trip_duration_min
+        description: "Duração calculada da corrida em minutos."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0  # Não pode haver duração negativa (lógica de transformação)
+
+      - name: trip_distance
+        description: "Distância percorrida em milhas."
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: pickup_location_id
+        description: "FK para zona de origem."
+        tests:
+          - relationships:
+              to: ref('int_geo_location')
+              field: location_id
+              severity: warn  # Warn pois o seed pode estar desatualizado em relação aos dados novos
+
+      - name: dropoff_location_id
+        description: "FK para zona de destino."
+        tests:
+          - relationships:
+              to: ref('int_geo_location')
+              field: location_id
+              severity: warn
+
+      - name: is_duration_outlier
+        description: "Flag indicando se a duração é suspeita (<1min ou >3h)."
+        tests:
+          - accepted_values:
+              values: [true, false]
+              quote: false
+
+      - name: is_speed_outlier
+        description: "Flag indicando se a velocidade média é suspeita (>80mph)."
+        tests:
+          - accepted_values:
+              values: [true, false]
+              quote: false

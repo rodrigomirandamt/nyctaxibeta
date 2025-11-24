@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: mart_yellow_monthly_kpis
+    description: >
+      Tabela agregada mensal com os principais KPIs do negócio (receita, volume, performance).
+      Granularidade: Uma linha por Ano e Mês.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - year
+            - month
+    columns:
+      - name: year
+        description: "Ano de referência da corrida"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 2017
+              max_value: 2017
+
+      - name: month
+        description: "Mês de referência da corrida"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 1
+              max_value: 12
+
+      - name: total_trips
+        description: "Total de corridas realizadas no mês"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: active_vendors
+        description: "Contagem distinta de fornecedores que operaram no mês"
+
+      - name: gross_revenue
+        description: "Receita bruta total (soma de total_amount)"
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+
+      - name: avg_fare_amount
+        description: "Valor médio da tarifa (apenas tarifa, sem taxas)"
+
+      - name: avg_tip_pct
+        description: "Porcentagem média de gorjeta em relação à tarifa"
+
+      - name: avg_duration_min
+        description: "Duração média das viagens em minutos"
+
+      - name: avg_speed_mph
+        description: "Velocidade média da frota em milhas por hora"
+
+  - name: mart_yellow_monthly_vendor_kpis
+    description: >
+      Performance comparativa entre fornecedores (vendors) mês a mês.
+      Granularidade: Uma linha por Ano, Mês e Vendor.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - year
+            - month
+            - vendor_id
+    columns:
+      - name: vendor_id
+        description: "ID do fornecedor (1=Creative Mobile, 2=Verifone)"
+        tests:
+          - not_null
+
+      - name: vendor_name
+        description: "Nome legível do fornecedor"
+        tests:
+          - not_null
+
+      - name: trips_market_share_pct
+        description: '{{ doc("market_share_calculation") }}'
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1
+
+      - name: revenue_market_share_pct
+        description: "Participação do fornecedor na receita total do mês (0 a 1)"
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1

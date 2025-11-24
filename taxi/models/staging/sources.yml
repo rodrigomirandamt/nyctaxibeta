@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Dados públicos oficiais do NYC Taxi (NYC TLC). Contém dados históricos de corridas."
+    database: rodrigo-learning
+    schema: rodrigo_learning
+    tables:
+      - name: raw_yellow_2017
+        description: "Tabela contendo uma pequena amostra as corridas de táxi amarelo (Yellow Cab) de Nova York do ano de 2017. Fonte original: NYC TLC."

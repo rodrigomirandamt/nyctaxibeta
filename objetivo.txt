@@ -1,0 +1,16 @@
+Criar um pipeline completo usando dbt sobre a amostra 2017 do dataset público NYC Taxi, incluindo modelagem em camadas, documentação, testes e boas práticas de engenharia.
+O propósito é me preparar para uma entrevista focada em GCP, BigQuery e Airflow, demonstrando entendimento sólido do fluxo de dados, orquestração e governança.
+
+Escopo
+
+Construção do fluxo dbt completo (staging → intermediate → marts)
+
+Criação de documentação e testes (built-in, expectations e SQL custom)
+
+Automatização do pipeline com Airflow para simular ambiente de produção
+
+Preciso entender muito bem os conceitos, filosofia de cada etapa, quais as etapas, etc.
+
+O cursor deverá responder todas as perguntas e interagir comigo sempre como um professor bem didático e to-the-point.
+
+Sempre que apropriado, de 1-3 possíveis perguntas que o entrevistador pode fazer

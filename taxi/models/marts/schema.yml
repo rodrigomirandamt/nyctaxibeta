@@ -1,6 +1,30 @@
 version: 2
 
 models:
+  - name: mart_yellow_trips
+    description: >
+      Tabela Fato de Corridas (Granularidade: Por Corrida). 
+      Contém apenas corridas válidas (filtradas por regras de qualidade de duração, distância e velocidade).
+      Enriquecida com nomes de zonas geográficas e métricas calculadas.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - vendor_id
+            - pickup_datetime
+    columns:
+      - name: vendor_id
+        description: "Identificador do fornecedor de táxi"
+      - name: pickup_datetime
+        description: "Data e hora de início da corrida"
+      - name: trip_distance
+        description: "Distância percorrida em milhas"
+      - name: total_amount
+        description: "Valor total pago pelo passageiro"
+      - name: pickup_borough
+        description: "Nome do distrito (Borough) de origem"
+      - name: dropoff_borough
+        description: "Nome do distrito (Borough) de destino"
+
   - name: mart_yellow_monthly_kpis
     description: >
       Tabela agregada mensal com os principais KPIs do negócio (receita, volume, performance).

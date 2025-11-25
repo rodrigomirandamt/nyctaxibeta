@@ -3,7 +3,7 @@ PLANO DE BATALHA - 11 DIAS (Foco: BigQuery + dbt Avançado)
 Objetivo: Sair do "básico rudimentar" para "intermediário sólido", focando nas perguntas difíceis da entrevista (Custo, Performance e Governança).
 
 -------------------------------------------------------------------------------
-FASE 1: ENGENHARIA DE BIGQUERY - CUSTO & PERFORMANCE (Dias 1-3)
+FASE 1: ENGENHARIA DE BIGQUERY - CUSTO & PERFORMANCE (Dias 1-3)  - FASE ATUAL
 "O entrevistador vai perguntar: Essa query custa caro. Como otimizar?"
 
 1. Implementar Partitioning (Particionamento)

@@ -1,0 +1,13 @@
+Fazer projeto DBT - feito
+Gerar documentação (dbt docs generate) e visualizar Data Lineage - feito
+Configurar repositório Git e .gitignore - feito
+Criar DAG no Airflow para orquestrar o pipeline - feito
+
+
+
+--ignorar
+tarefa 2:
+simular um negócio: configurar ingestao de dados do taxi.
+
+NAO fazer dashboards. Desnecessário.
+

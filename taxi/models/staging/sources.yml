@@ -8,3 +8,63 @@ sources:
     tables:
       - name: raw_yellow_2017
         description: "Tabela contendo uma pequena amostra as corridas de táxi amarelo (Yellow Cab) de Nova York do ano de 2017. Fonte original: NYC TLC."
+        columns:
+          - name: vendor_id
+            description: "Identificador do fornecedor de táxi (1 = Creative, 2 = Verifone)."
+
+          - name: pickup_datetime
+            description: "Data e hora de início da corrida."
+
+          - name: dropoff_datetime
+            description: "Data e hora de fim da corrida."
+
+          - name: passenger_count
+            description: "Número de passageiros no veículo (inserido pelo motorista)."
+
+          - name: trip_distance
+            description: "Distância da corrida em milhas reportada pelo taxímetro."
+
+          - name: rate_code
+            description: "Código de tarifa final em vigor no fim da corrida (1=Standard, 2=JFK, etc)."
+
+          - name: store_and_fwd_flag
+            description: "'Y' indica corrida armazenada temporariamente no veículo e enviada depois; 'N' enviada em tempo real."
+
+          - name: payment_type
+            description: "Tipo de pagamento realizado pelo passageiro (1=Credit Card, 2=Cash, etc)."
+
+          - name: fare_amount
+            description: "Valor da tarifa baseado no tempo e distância calculada pelo taxímetro."
+
+          - name: extra
+            description: "Valor adicional cobrado (ex: hora de pico, congestionamento)."
+
+          - name: mta_tax
+            description: "Taxa MTA de $0.50 acionada automaticamente baseada na taxa medida em uso."
+
+          - name: tip_amount
+            description: "Valor da gorjeta dada pelo passageiro (apenas pagamentos com cartão de crédito)."
+
+          - name: tolls_amount
+            description: "Valor total de todos os pedágios pagos na corrida."
+
+          - name: imp_surcharge
+            description: "Taxa de melhoria (improvement surcharge) de $0.30 avaliada em corridas iniciadas."
+
+          - name: airport_fee
+            description: "Taxa de $1.25 para pickups apenas nos aeroportos LaGuardia e John F. Kennedy."
+
+          - name: total_amount
+            description: "Valor total cobrado ao passageiro, incluindo taxas e tarifas. Não inclui gorjetas em dinheiro."
+
+          - name: pickup_location_id
+            description: "ID da zona de táxi onde a corrida começou."
+
+          - name: dropoff_location_id
+            description: "ID da zona de táxi onde a corrida terminou."
+
+          - name: data_file_year
+            description: "Ano do arquivo de dados (metadado da ingestão)."
+
+          - name: data_file_month
+            description: "Mês do arquivo de dados (metadado da ingestão)."

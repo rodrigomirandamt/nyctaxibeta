@@ -29,3 +29,6 @@ dist/
 build/
 *.egg-info/
 
+
+# Secrets
+dbt-key.json

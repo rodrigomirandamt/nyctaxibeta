@@ -1,0 +1,12 @@
+taxi:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: rodrigo-learning
+      dataset: dbt_nyc_taxi
+      threads: 4
+      keyfile: /opt/airflow/dbt-key.json
+      location: US
+

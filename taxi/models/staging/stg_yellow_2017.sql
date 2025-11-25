@@ -1,4 +1,4 @@
-{{ config(materialized='table') }}
+{{ config(materialized='view') }}
 
 SELECT
   -- limpeza técnica + padronização de tipos
@@ -7,6 +7,8 @@ SELECT
   dropoff_datetime,
   passenger_count,
   trip_distance,
+  rate_code,
+  store_and_fwd_flag,
   CAST(payment_type AS INT64) AS payment_type,
   fare_amount,
   extra,
@@ -16,13 +18,8 @@ SELECT
   imp_surcharge,
   airport_fee,
   total_amount,
-  rate_code,
-  store_and_fwd_flag,
   CAST(pickup_location_id AS INT64) AS pickup_location_id,
-  CAST(dropoff_location_id AS INT64) AS dropoff_location_id
+  CAST(dropoff_location_id AS INT64) AS dropoff_location_id,
+  data_file_year,
+  data_file_month
 FROM {{ source('raw', 'raw_yellow_2017') }}
-WHERE
-  -- regras de qualidade
-  trip_distance > 0
-  AND fare_amount >= 0
-  AND dropoff_datetime >= pickup_datetime
